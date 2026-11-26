@@ -36,7 +36,7 @@ function returnToGate(message = '') {
 }
 function syncRotateButton() {
   const active = viewer?.autoRotate;
-  btnRotate.textContent = active ? 'Pausar giro' : 'Reanudar giro';
+  btnRotate.textContent = active ? 'Pausar giro' : 'Animar';
   btnRotate.setAttribute('aria-pressed', String(Boolean(active)));
 }
 async function getViewer() {
@@ -45,7 +45,7 @@ async function getViewer() {
   let timer;
   try {
     const module = await Promise.race([
-      import('./viewer.js?v=20261113-armadura-90'),
+      import('./viewer.js?v=20261126-montaje'),
       new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Comprueba tu conexión e inténtalo de nuevo.')), 20000); })
     ]);
     viewer = new module.ModelViewer(canvas, CONFIG);
@@ -71,8 +71,8 @@ async function getViewer() {
       overlay.classList.add('overlay--hidden');
       if (animPanel) {
         animPanel.hidden = !detail.hasAnimations;
-        animSlider.value = 100;
-        animValLabel.textContent = '100%';
+        animSlider.value = 0;
+        animValLabel.textContent = '0%';
         syncAnimButton(false);
       }
     } else if (state === 'error') {
@@ -110,7 +110,7 @@ function syncAnimButton(isPlaying) {
     animPlayText.textContent = 'Detener';
   } else {
     animIcon.textContent = '▶';
-    animPlayText.textContent = (Number(animSlider.value) >= 99) ? 'Desplegar' : 'Plegar';
+    animPlayText.textContent = 'Montaje';
   }
 }
 
@@ -124,9 +124,6 @@ animSlider?.addEventListener('input', () => {
 
 btnAnimPlay?.addEventListener('click', () => {
   if (!viewer) return;
-  if (!viewer.isPlayingAnimation && Number(animSlider.value) >= 99) {
-    viewer.setAnimationProgress(0);
-  }
   viewer.toggleAnimation();
 });
 

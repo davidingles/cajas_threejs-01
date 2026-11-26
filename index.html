@@ -57,7 +57,7 @@
 
     <!-- Acciones -->
     <div class="hud hud--actions">
-      <button id="btn-rotate" class="btn" type="button" aria-pressed="true">Pausar giro</button>
+      <button id="btn-rotate" class="btn" type="button" aria-pressed="false">Animar</button>
       <button id="btn-reset" class="btn" type="button">Reiniciar vista</button>
       <button id="btn-change" class="btn btn--primary" type="button">Otra caja</button>
     </div>
@@ -71,15 +71,15 @@
 
     
     <!-- Control de animación y plegado -->
-    <section class="hud hud--animation" id="anim-panel" aria-label="Animación de plegado" hidden>
+    <section class="hud hud--animation" id="anim-panel" aria-label="Animación de montaje" hidden>
       <div class="anim-bar">
-        <button id="btn-anim-play" class="btn anim-play-btn" type="button" aria-label="Reproducir o detener animación">
+        <button id="btn-anim-play" class="btn anim-play-btn" type="button" aria-label="Reproducir o detener montaje">
           <span id="anim-icon" class="anim-icon" aria-hidden="true">▶</span>
-          <span id="anim-play-text">Plegar</span>
+          <span id="anim-play-text">Montaje</span>
         </button>
         <span class="anim-label" id="anim-min-label">0%</span>
-        <input id="anim-slider" type="range" min="0" max="100" value="100" step="1" aria-label="Progreso del plegado" />
-        <span class="anim-label" id="anim-val-label">100%</span>
+        <input id="anim-slider" type="range" min="0" max="100" value="0" step="1" aria-label="Progreso del montaje" />
+        <span class="anim-label" id="anim-val-label">0%</span>
       </div>
     </section>
 
@@ -94,6 +94,6 @@
     </noscript>
   </div>
 
-  <script type="module" src="./js/main.js?v=20261113-armadura-90"></script>
+  <script type="module" src="./js/main.js?v=20261126-montaje"></script>
 </body>
 </html>

@@ -185,6 +185,7 @@ export class ModelViewer {
     this.animClips = animations || [];
     this.activeAction = null;
     this.isPlayingAnimation = false;
+    this._hasStartedAssembly = false;
 
     if (!this.animClips.length) return;
 
@@ -193,17 +194,18 @@ export class ModelViewer {
     this.activeAction = this.mixer.clipAction(clip);
     this.activeAction.setLoop(THREE.LoopOnce);
     this.activeAction.clampWhenFinished = true;
-    this.activeAction.play();
     this.activeAction.paused = true;
-    // Mostrar inicialmente la caja en posición plegada completa
-    this.activeAction.time = clip.duration;
-    this.mixer.update(0);
+    // Mantener la postura inicial exacta guardada en el .glb hasta que el usuario pulse Montaje
   }
 
   setAnimationProgress(progress) {
     if (!this.activeAction || !this.mixer) return;
     const clip = this.activeAction.getClip();
     const p = THREE.MathUtils.clamp(progress, 0, 1);
+    if (!this._hasStartedAssembly) {
+      this.activeAction.play();
+      this._hasStartedAssembly = true;
+    }
     this.activeAction.time = p * clip.duration;
     this.activeAction.paused = true;
     this.isPlayingAnimation = false;
@@ -213,28 +215,26 @@ export class ModelViewer {
 
   toggleAnimation() {
     if (!this.activeAction || !this.mixer) return;
-    const clip = this.activeAction.getClip();
     if (this.isPlayingAnimation) {
       this.pauseAnimation();
     } else {
-      if (this.activeAction.time >= clip.duration - 0.05) {
-        this.activeAction.time = 0;
-      }
-      this.activeAction.paused = false;
-      this.isPlayingAnimation = true;
-      this.onAnimationUpdate?.(this.activeAction.time / clip.duration, true);
+      this.playAnimation();
     }
   }
 
   playAnimation() {
-    if (!this.activeAction) return;
+    if (!this.activeAction || !this.mixer) return;
     const clip = this.activeAction.getClip();
-    if (this.activeAction.time >= clip.duration - 0.05) {
+    if (!this._hasStartedAssembly || this.activeAction.time >= clip.duration - 0.05) {
+      this.activeAction.reset();
+      this.activeAction.play();
       this.activeAction.time = 0;
+      this._hasStartedAssembly = true;
+      this.mixer.update(0);
     }
     this.activeAction.paused = false;
     this.isPlayingAnimation = true;
-    this.onAnimationUpdate?.(this.activeAction.time / clip.duration, true);
+    this.onAnimationUpdate?.(clip.duration ? this.activeAction.time / clip.duration : 0, true);
   }
 
   pauseAnimation() {
@@ -452,8 +452,12 @@ export class ModelViewer {
    */
   _applyPose(object) {
     const bones = new Map();
+    let preserveInitialPose = false;
     object.traverse((node) => {
       if (node.isBone) bones.set(node.name, node);
+      if (node.userData?.preserveInitialPose || node.userData?.clientViewer) {
+        preserveInitialPose = true;
+      }
     });
 
     // Se guarda la orientación original de cada hueso: las solapas se vuelven
@@ -462,9 +466,11 @@ export class ModelViewer {
     for (const [name, bone] of bones) this._boneRest.set(name, bone.quaternion.clone());
     this._bones = bones;
 
-    for (const [name, steps] of Object.entries(this.config.pose ?? {})) {
-      const bone = bones.get(name);
-      if (bone) this._rotateBone(bone, steps);
+    if (!preserveInitialPose) {
+      for (const [name, steps] of Object.entries(this.config.pose ?? {})) {
+        const bone = bones.get(name);
+        if (bone) this._rotateBone(bone, steps);
+      }
     }
 
     this._initFlaps();

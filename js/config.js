@@ -105,7 +105,7 @@ export const CONFIG = {
 
   /** Giro suave y automático sobre su propio eje vertical. */
   rotation: {
-    enabled: true,
+    enabled: false,
     speed: 0.4, // radianes por segundo (~23°/s)
   },
 
